@@ -594,10 +594,15 @@ select {
   font-size: 11px;
 }
 
-.key-input {
+.key-input,
+.vault-provider {
   width: 100%;
   height: 38px;
   padding: 0 10px;
+}
+
+.vault-provider {
+  margin-bottom: 8px;
 }
 
 .button-row {

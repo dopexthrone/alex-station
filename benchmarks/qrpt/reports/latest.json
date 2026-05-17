@@ -1,8 +1,8 @@
 {
   "benchmark": "qrpt-semantic-compile",
   "version": 1,
-  "measuredAt": "2026-05-17T14:13:02.978Z",
-  "elapsedMs": 3,
+  "measuredAt": "2026-05-17T17:14:26.229Z",
+  "elapsedMs": 6,
   "thresholds": {
     "minAverageScore": 0.85,
     "minCaseScore": 0.75

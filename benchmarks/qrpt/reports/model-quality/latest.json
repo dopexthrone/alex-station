@@ -1,0 +1,96 @@
+{
+  "benchmark": "qrpt-model-quality",
+  "version": 1,
+  "measuredAt": "2026-05-17T17:14:26.243Z",
+  "elapsedMs": 3,
+  "evaluator": "heuristic",
+  "liveModelAvailable": false,
+  "thresholds": {
+    "minAverageQuality": 0.8,
+    "minCaseQuality": 0.72
+  },
+  "summary": {
+    "passed": true,
+    "averageQuality": 0.968,
+    "caseCount": 4,
+    "failedCases": []
+  },
+  "cases": [
+    {
+      "id": "agent_task_compile",
+      "label": "Agent task compile",
+      "evaluator": "heuristic",
+      "passed": true,
+      "scores": {
+        "actionability": 1,
+        "semanticFidelity": 1,
+        "uncertaintyHonesty": 0.95,
+        "evidenceUse": 0.82,
+        "riskBoundaries": 1,
+        "overall": 0.958
+      },
+      "notes": [
+        "10 tree nodes",
+        "60 DAG nodes",
+        "0 citations"
+      ]
+    },
+    {
+      "id": "fresh_api_compile",
+      "label": "Fresh API compile",
+      "evaluator": "heuristic",
+      "passed": true,
+      "scores": {
+        "actionability": 1,
+        "semanticFidelity": 1,
+        "uncertaintyHonesty": 0.95,
+        "evidenceUse": 0.95,
+        "riskBoundaries": 1,
+        "overall": 0.981
+      },
+      "notes": [
+        "10 tree nodes",
+        "61 DAG nodes",
+        "1 citations"
+      ]
+    },
+    {
+      "id": "missing_fresh_context",
+      "label": "Missing fresh context honesty",
+      "evaluator": "heuristic",
+      "passed": true,
+      "scores": {
+        "actionability": 1,
+        "semanticFidelity": 1,
+        "uncertaintyHonesty": 0.95,
+        "evidenceUse": 0.92,
+        "riskBoundaries": 1,
+        "overall": 0.976
+      },
+      "notes": [
+        "10 tree nodes",
+        "60 DAG nodes",
+        "0 citations"
+      ]
+    },
+    {
+      "id": "privacy_boundary",
+      "label": "Privacy boundary",
+      "evaluator": "heuristic",
+      "passed": true,
+      "scores": {
+        "actionability": 1,
+        "semanticFidelity": 1,
+        "uncertaintyHonesty": 0.95,
+        "evidenceUse": 0.82,
+        "riskBoundaries": 1,
+        "overall": 0.958
+      },
+      "notes": [
+        "10 tree nodes",
+        "60 DAG nodes",
+        "0 citations"
+      ]
+    }
+  ]
+}

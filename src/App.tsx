@@ -26,6 +26,7 @@ import { ChangeEvent, ReactNode, useEffect, useMemo, useRef, useState } from "re
 import "./App.css";
 import {
   buildSearchQueries,
+  applyAiAssistanceToTree,
   createDefaultState,
   evidenceFromSearch,
   exportTreeMarkdown,
@@ -34,7 +35,15 @@ import {
   rebuildSemanticDag,
   uid,
 } from "./qrpt";
-import { deleteApiKey, listKeyProviders, loadStationState, runWebSearch, saveApiKey, saveStationState } from "./storage";
+import {
+  deleteApiKey,
+  listKeyProviders,
+  loadStationState,
+  runAiCompile,
+  runWebSearch,
+  saveApiKey,
+  saveStationState,
+} from "./storage";
 import type { Project, QrptNode, QrptTree, StationState, WebSearchResponse } from "./types";
 
 const depthCounts = {
@@ -156,15 +165,20 @@ function App() {
 
     if (searchNeeded) {
       const queries = buildSearchQueries(intent, activeProject).slice(0, depthCounts[station.settings.searchDepth]);
-      setRunStatus(`Retrieving fresh context with ${station.settings.searchProvider}`);
+      const providers = station.settings.searchProvider === "both" ? ["brave", "openai"] : [station.settings.searchProvider];
+      setRunStatus(`Retrieving fresh context with ${providers.join(" + ")}`);
       responses = await Promise.all(
-        queries.map((query) => runWebSearch(station.settings.searchProvider, query, station.settings.searchDepth === "deep" ? 8 : 5)),
+        providers.flatMap((provider) =>
+          queries.map((query) =>
+            runWebSearch(provider, query, station.settings.searchDepth === "deep" ? 8 : 5, activeModel.model),
+          ),
+        ),
       );
     }
 
     setRunStatus("Expanding QRPT branches");
     const { evidence, runs } = evidenceFromSearch(tempTreeId, responses);
-    const tree = generateQrptTree({
+    let tree = generateQrptTree({
       intent,
       project: activeProject,
       modelProfile: activeModel,
@@ -188,6 +202,25 @@ function App() {
           ],
     });
 
+    if (station.settings.runMode !== "deterministic") {
+      if (activeModel.provider === "openai") {
+        setRunStatus(`Running ${station.settings.runMode.replace("_", " ")} with ${activeModel.model}`);
+        const aiResponse = await runAiCompile({
+          provider: "openai",
+          model: activeModel.model,
+          prompt: buildAiCompilePrompt(tree, station.settings.runMode),
+          maxTokens: station.settings.runMode === "deep_compile" ? Math.max(activeModel.maxTokens, 5000) : activeModel.maxTokens,
+          temperature: activeModel.temperature,
+        });
+        tree = applyAiAssistanceToTree(tree, aiResponse, station.settings.runMode);
+        if (aiResponse.status !== "complete") {
+          setRunStatus(`AI compile skipped: ${aiResponse.error || "provider unavailable"}`);
+        }
+      } else {
+        setRunStatus("AI compile skipped: select an OpenAI model profile");
+      }
+    }
+
     const next = {
       ...station,
       trees: [tree, ...station.trees],
@@ -203,7 +236,7 @@ function App() {
     if (!keyInput.trim()) return;
     setRunStatus("Saving API key to local secure storage");
     try {
-      await saveApiKey(station.settings.searchProvider, keyInput.trim());
+      await saveApiKey(station.settings.vaultProvider, keyInput.trim());
       setKeyInput("");
       const providers = await listKeyProviders();
       setKeyStatus(providers);
@@ -214,7 +247,7 @@ function App() {
   }
 
   async function removeKey() {
-    await deleteApiKey(station.settings.searchProvider);
+    await deleteApiKey(station.settings.vaultProvider);
     setKeyStatus(await listKeyProviders());
     setRunStatus("API key removed");
   }
@@ -397,6 +430,24 @@ function App() {
                 Fresh web context
               </label>
               <select
+                value={station.settings.runMode}
+                onChange={(event) => updateSettings({ runMode: event.currentTarget.value as StationState["settings"]["runMode"] })}
+              >
+                <option value="deterministic">Fast deterministic</option>
+                <option value="ai_assisted">AI assisted</option>
+                <option value="deep_compile">Deep compile</option>
+              </select>
+              <select
+                value={station.settings.searchProvider}
+                onChange={(event) =>
+                  updateSettings({ searchProvider: event.currentTarget.value as StationState["settings"]["searchProvider"] })
+                }
+              >
+                <option value="brave">Brave search</option>
+                <option value="openai">OpenAI search</option>
+                <option value="both">Brave + OpenAI</option>
+              </select>
+              <select
                 value={station.settings.searchDepth}
                 onChange={(event) => updateSettings({ searchDepth: event.currentTarget.value as StationState["settings"]["searchDepth"] })}
               >
@@ -533,15 +584,27 @@ function App() {
               <h2>Vault</h2>
             </div>
             <div className="vault-status">
-              {keyStatus[station.settings.searchProvider] ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-              <span>{keyStatus[station.settings.searchProvider] ? "Brave key stored" : "Brave key missing"}</span>
+              {keyStatus[station.settings.vaultProvider] ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              <span>
+                {keyStatus[station.settings.vaultProvider]
+                  ? `${providerLabel(station.settings.vaultProvider)} key stored`
+                  : `${providerLabel(station.settings.vaultProvider)} key missing`}
+              </span>
             </div>
+            <select
+              className="vault-provider"
+              value={station.settings.vaultProvider}
+              onChange={(event) => updateSettings({ vaultProvider: event.currentTarget.value as StationState["settings"]["vaultProvider"] })}
+            >
+              <option value="brave">Brave Search</option>
+              <option value="openai">OpenAI API</option>
+            </select>
             <input
               className="key-input"
               type="password"
               value={keyInput}
               onChange={(event) => setKeyInput(event.currentTarget.value)}
-              placeholder="Brave Search API key"
+              placeholder={`${providerLabel(station.settings.vaultProvider)} API key`}
             />
             <div className="button-row">
               <button type="button" onClick={saveKey}>
@@ -636,3 +699,29 @@ function downloadText(filename: string, text: string) {
 }
 
 export default App;
+
+function buildAiCompilePrompt(tree: QrptTree, runMode: StationState["settings"]["runMode"]) {
+  const final = tree.finalArtifacts;
+  return `You are QRPT's model-assisted finalization pass.
+
+Run mode: ${runMode}
+
+Preserve the user's intent, explicit assumptions, unresolved questions, context boundaries, validation checklist, and stop conditions. Improve the final handoff for actionability and semantic fidelity. Do not remove uncertainty. Do not invent private project facts.
+
+Original intent:
+${tree.intent}
+
+Current compiled prompt:
+${final?.compiledPrompt || "No final prompt available."}
+
+Evidence titles:
+${tree.evidence.map((source) => `- ${source.title} (${source.domain})`).join("\n") || "- none"}
+
+Return a refined agent handoff in Markdown with concise sections.`;
+}
+
+function providerLabel(provider: string) {
+  if (provider === "openai") return "OpenAI";
+  if (provider === "brave") return "Brave";
+  return provider;
+}

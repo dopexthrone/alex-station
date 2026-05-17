@@ -17,12 +17,14 @@ Run:
 
 ```bash
 pnpm benchmark:qrpt
+pnpm benchmark:qrpt:quality
 ```
 
 Write a refreshed baseline report:
 
 ```bash
 pnpm benchmark:qrpt -- --write
+pnpm benchmark:qrpt:quality -- --write
 ```
 
 Pass criteria:
@@ -30,3 +32,9 @@ Pass criteria:
 - every critical gate must pass
 - average semantic compile score must be at least `0.85`
 - every individual case must score at least `0.75`
+
+Quality benchmark notes:
+
+- default mode uses a deterministic rubric so it can run without secrets
+- set `OPENAI_API_KEY` and `QRPT_OPENAI_EVAL=1` to use OpenAI as the live evaluator
+- average quality score must be at least `0.80`

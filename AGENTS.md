@@ -16,6 +16,7 @@ This is a private local workstation app, not a SaaS product.
 - Rust owns local persistence, OS keyring access, and provider calls that need secrets.
 - The QRPT algorithm starts deterministic, with model-provider calls designed as replaceable adapters.
 - Keep generated prompt artifacts traceable to selected tree paths.
+- OpenAI and Brave provider calls must stay in Rust so browser state never receives API keys.
 
 ## Verification
 
@@ -24,4 +25,6 @@ Before handing off changes, run:
 ```bash
 pnpm build
 cargo check --manifest-path src-tauri/Cargo.toml
+pnpm benchmark:qrpt
+pnpm benchmark:qrpt:quality
 ```

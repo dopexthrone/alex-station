@@ -3,8 +3,10 @@ import type {
   EvidenceSource,
   FinalArtifacts,
   FreshnessWindow,
+  AiCompileResponse,
   ModelProfile,
   Project,
+  QrptRunMode,
   QrptNode,
   QrptTree,
   ScoreBreakdown,
@@ -58,7 +60,7 @@ export function createDefaultState(): StationState {
         label: "OpenAI Frontier",
         provider: "openai",
         baseUrl: "https://api.openai.com/v1",
-        model: "frontier-default",
+        model: "gpt-5.5",
         role: "all",
         temperature: 0.2,
         maxTokens: 5000,
@@ -68,6 +70,8 @@ export function createDefaultState(): StationState {
     activeModelProfileId: localProfileId,
     settings: {
       searchProvider: "brave",
+      vaultProvider: "brave",
+      runMode: "deterministic",
       searchEnabled: true,
       searchDepth: "balanced",
       freshness: "month",
@@ -91,7 +95,15 @@ export function normalizeState(input: unknown): StationState {
     modelProfiles,
     activeModelProfileId: state.activeModelProfileId || modelProfiles[0].id,
     settings: {
-      searchProvider: "brave",
+      searchProvider:
+        state.settings?.searchProvider === "openai" || state.settings?.searchProvider === "both"
+          ? state.settings.searchProvider
+          : "brave",
+      vaultProvider: state.settings?.vaultProvider === "openai" ? "openai" : "brave",
+      runMode:
+        state.settings?.runMode === "ai_assisted" || state.settings?.runMode === "deep_compile"
+          ? state.settings.runMode
+          : "deterministic",
       searchEnabled: state.settings?.searchEnabled ?? defaults.settings.searchEnabled,
       searchDepth: state.settings?.searchDepth || defaults.settings.searchDepth,
       freshness: state.settings?.freshness || defaults.settings.freshness,
@@ -298,6 +310,57 @@ export function rebuildSemanticDag(tree: QrptTree): QrptTree {
     ...tree,
     semanticDag: buildSemanticDag(tree.id, tree.nodes, fallbackFinalNode, tree.evidence || []),
   };
+}
+
+export function applyAiAssistanceToTree(
+  tree: QrptTree,
+  aiResponse: AiCompileResponse,
+  runMode: QrptRunMode,
+): QrptTree {
+  if (aiResponse.status !== "complete" || !aiResponse.text.trim() || !tree.finalNodeId || !tree.finalArtifacts) {
+    return tree;
+  }
+
+  const updatedNodes = tree.nodes.map((node) => {
+    if (node.id !== tree.finalNodeId) return node;
+    const updatedScoreBreakdown = score({
+      ...node.scoreBreakdown,
+      clarity: node.scoreBreakdown.clarity + 0.04,
+      specificity: node.scoreBreakdown.specificity + 0.04,
+      agentActionability: node.scoreBreakdown.agentActionability + 0.04,
+      riskControl: node.scoreBreakdown.riskControl + 0.02,
+    });
+    return {
+      ...node,
+      assumptions: [
+        ...node.assumptions,
+        `AI-assisted ${runMode.replace("_", " ")} pass completed with ${aiResponse.provider}:${aiResponse.model}.`,
+      ],
+      agentHandoff: aiResponse.text.trim(),
+      scoreBreakdown: updatedScoreBreakdown,
+      score: weightedScore(updatedScoreBreakdown),
+      modelUsed: `${aiResponse.provider}:${aiResponse.model}`,
+      updatedAt: now(),
+    };
+  });
+  const finalNode = updatedNodes.find((node) => node.id === tree.finalNodeId);
+  if (!finalNode) return tree;
+  const compiledPrompt = `${tree.finalArtifacts.compiledPrompt}
+
+AI-assisted synthesis (${aiResponse.provider}:${aiResponse.model}, ${runMode.replace("_", " ")}):
+${aiResponse.text.trim()}`;
+  const updatedTree = {
+    ...tree,
+    updatedAt: now(),
+    nodes: updatedNodes,
+    finalArtifacts: {
+      ...tree.finalArtifacts,
+      compiledPrompt,
+      contextCapsule: `${tree.finalArtifacts.contextCapsule} AI-assisted synthesis was appended by ${aiResponse.provider}:${aiResponse.model}.`,
+      assumptions: finalNode.assumptions,
+    },
+  };
+  return rebuildSemanticDag(updatedTree);
 }
 
 export function exportTreeMarkdown(tree: QrptTree) {

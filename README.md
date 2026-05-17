@@ -36,7 +36,8 @@ QRPT currently provides:
 - project-aware prompt-tree runs
 - semantic DAG output for the compiled tree, constraints, missing context, final artifacts, and evidence
 - local and frontier model profiles
-- Brave Search adapter plumbing for fresh web context
+- Brave Search and OpenAI `web_search` adapter plumbing for fresh web context
+- QRPT run modes: fast deterministic, AI assisted, and deep compile
 - secure API key command path through Rust and the OS keyring
 - tree node scoring and inspection
 - auto-finalized compiled prompt
@@ -51,13 +52,20 @@ Run the QRPT semantic compile benchmark:
 pnpm benchmark:qrpt
 ```
 
+Run the QRPT quality benchmark:
+
+```bash
+pnpm benchmark:qrpt:quality
+```
+
 Refresh the committed baseline report:
 
 ```bash
 pnpm benchmark:qrpt -- --write
+pnpm benchmark:qrpt:quality -- --write
 ```
 
-The benchmark checks that vague intent compiles into a traceable tree, acyclic semantic DAG, final handoff prompt, assumptions, unresolved-context ledger, validation checklist, and evidence citations when fresh context is supplied.
+The structural benchmark checks that vague intent compiles into a traceable tree, acyclic semantic DAG, final handoff prompt, assumptions, unresolved-context ledger, validation checklist, and evidence citations when fresh context is supplied. The quality benchmark uses a deterministic rubric by default and can use OpenAI as a live evaluator when `OPENAI_API_KEY` and `QRPT_OPENAI_EVAL=1` are set.
 
 ## Privacy
 

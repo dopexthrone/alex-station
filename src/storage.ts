@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { StationState, WebSearchResponse } from "./types";
+import type { AiCompileResponse, StationState, WebSearchResponse } from "./types";
 import { createDefaultState, normalizeState } from "./qrpt";
 
 const LOCAL_STORAGE_KEY = "alex-station-state";
@@ -47,15 +47,35 @@ export async function listKeyProviders() {
   }
 }
 
-export async function runWebSearch(provider: string, query: string, count: number): Promise<WebSearchResponse> {
+export async function runWebSearch(provider: string, query: string, count: number, model?: string): Promise<WebSearchResponse> {
   try {
-    return await invokeOrThrow<WebSearchResponse>("run_web_search", { provider, query, count });
+    return await invokeOrThrow<WebSearchResponse>("run_web_search", { provider, query, count, model });
   } catch (error) {
     return {
       status: "failed",
       provider,
       query,
       results: [],
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+export async function runAiCompile(args: {
+  provider: string;
+  model: string;
+  prompt: string;
+  maxTokens: number;
+  temperature: number;
+}): Promise<AiCompileResponse> {
+  try {
+    return await invokeOrThrow<AiCompileResponse>("run_ai_compile", args);
+  } catch (error) {
+    return {
+      status: "failed",
+      provider: args.provider,
+      model: args.model,
+      text: "",
       error: error instanceof Error ? error.message : String(error),
     };
   }

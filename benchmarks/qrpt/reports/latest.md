@@ -1,7 +1,7 @@
 # QRPT Semantic Compile Benchmark
 
-Measured: 2026-05-17T14:13:02.978Z
-Elapsed: 3ms
+Measured: 2026-05-17T17:14:26.229Z
+Elapsed: 6ms
 
 SEMANTICS_COMPILING: YES
 Average semantic compile score: 1

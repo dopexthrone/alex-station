@@ -1,6 +1,9 @@
 export type SearchDepth = "light" | "balanced" | "deep";
 export type FreshnessWindow = "anytime" | "year" | "month" | "week";
 export type ThemeMode = "light" | "dark";
+export type SearchProvider = "brave" | "openai" | "both";
+export type VaultProvider = "brave" | "openai";
+export type QrptRunMode = "deterministic" | "ai_assisted" | "deep_compile";
 export type NodeKind = "root" | "interpretation" | "context" | "plan" | "handoff" | "critique" | "final";
 export type NodeStatus = "draft" | "expanded" | "scored" | "finalized" | "rejected";
 
@@ -160,7 +163,9 @@ export interface QrptTree {
 }
 
 export interface StationSettings {
-  searchProvider: "brave";
+  searchProvider: SearchProvider;
+  vaultProvider: VaultProvider;
+  runMode: QrptRunMode;
   searchEnabled: boolean;
   searchDepth: SearchDepth;
   freshness: FreshnessWindow;
@@ -190,5 +195,13 @@ export interface WebSearchResponse {
   provider: string;
   query: string;
   results: WebSearchResult[];
+  error?: string;
+}
+
+export interface AiCompileResponse {
+  status: "complete" | "failed" | "skipped";
+  provider: string;
+  model: string;
+  text: string;
   error?: string;
 }
