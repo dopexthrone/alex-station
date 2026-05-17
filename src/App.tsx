@@ -10,6 +10,7 @@ import {
   GitBranch,
   Globe2,
   KeyRound,
+  Moon,
   Network,
   Play,
   Plus,
@@ -17,6 +18,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sun,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -64,6 +66,10 @@ function App() {
     });
     listKeyProviders().then(setKeyStatus);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = station.settings.theme;
+  }, [station.settings.theme]);
 
   const activeProject = useMemo(
     () => station.projects.find((project) => project.id === station.activeProjectId) || station.projects[0],
@@ -263,7 +269,7 @@ function App() {
   }
 
   return (
-    <main className="station-shell">
+    <main className="station-shell" data-theme={station.settings.theme}>
       <header className="topbar">
         <div className="brand-lockup">
           <div className="brand-mark">
@@ -275,6 +281,15 @@ function App() {
           </div>
         </div>
         <div className="topbar-actions">
+          <button
+            className="icon-button theme-toggle"
+            type="button"
+            onClick={() => updateSettings({ theme: station.settings.theme === "dark" ? "light" : "dark" })}
+            aria-label={station.settings.theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={station.settings.theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {station.settings.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <label className="select-wrap">
             <Cpu size={16} />
             <select

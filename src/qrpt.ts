@@ -68,6 +68,7 @@ export function createDefaultState(): StationState {
       searchEnabled: true,
       searchDepth: "balanced",
       freshness: "month",
+      theme: "dark",
     },
   };
 }
@@ -91,6 +92,7 @@ export function normalizeState(input: unknown): StationState {
       searchEnabled: state.settings?.searchEnabled ?? defaults.settings.searchEnabled,
       searchDepth: state.settings?.searchDepth || defaults.settings.searchDepth,
       freshness: state.settings?.freshness || defaults.settings.freshness,
+      theme: state.settings?.theme || defaults.settings.theme,
     },
   };
 }

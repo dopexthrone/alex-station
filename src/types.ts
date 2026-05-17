@@ -1,5 +1,6 @@
 export type SearchDepth = "light" | "balanced" | "deep";
 export type FreshnessWindow = "anytime" | "year" | "month" | "week";
+export type ThemeMode = "light" | "dark";
 export type NodeKind = "root" | "interpretation" | "context" | "plan" | "handoff" | "critique" | "final";
 export type NodeStatus = "draft" | "expanded" | "scored" | "finalized" | "rejected";
 
@@ -134,6 +135,7 @@ export interface StationSettings {
   searchEnabled: boolean;
   searchDepth: SearchDepth;
   freshness: FreshnessWindow;
+  theme: ThemeMode;
 }
 
 export interface StationState {
