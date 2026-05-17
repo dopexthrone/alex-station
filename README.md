@@ -34,6 +34,7 @@ Browser-only mode falls back to `localStorage` for app state and cannot securely
 QRPT currently provides:
 
 - project-aware prompt-tree runs
+- semantic DAG output for the compiled tree, constraints, missing context, final artifacts, and evidence
 - local and frontier model profiles
 - Brave Search adapter plumbing for fresh web context
 - secure API key command path through Rust and the OS keyring
@@ -41,6 +42,22 @@ QRPT currently provides:
 - auto-finalized compiled prompt
 - Markdown and JSON export
 - JSON import
+
+## Benchmarks
+
+Run the QRPT semantic compile benchmark:
+
+```bash
+pnpm benchmark:qrpt
+```
+
+Refresh the committed baseline report:
+
+```bash
+pnpm benchmark:qrpt -- --write
+```
+
+The benchmark checks that vague intent compiles into a traceable tree, acyclic semantic DAG, final handoff prompt, assumptions, unresolved-context ledger, validation checklist, and evidence citations when fresh context is supplied.
 
 ## Privacy
 

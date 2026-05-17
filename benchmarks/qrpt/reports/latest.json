@@ -1,0 +1,932 @@
+{
+  "benchmark": "qrpt-semantic-compile",
+  "version": 1,
+  "measuredAt": "2026-05-17T14:13:02.978Z",
+  "elapsedMs": 3,
+  "thresholds": {
+    "minAverageScore": 0.85,
+    "minCaseScore": 0.75
+  },
+  "summary": {
+    "semanticsCompiling": true,
+    "averageSemanticCompileScore": 1,
+    "caseCount": 5,
+    "passedCases": 5,
+    "failedCases": [],
+    "criticalFailures": []
+  },
+  "cases": [
+    {
+      "id": "vague_agent_handoff",
+      "label": "Vague agent handoff",
+      "semanticCompileScore": 1,
+      "passed": true,
+      "finalScore": 0.82,
+      "nodeCount": 10,
+      "maxDepth": 3,
+      "selectedPathLength": 4,
+      "dagNodes": 60,
+      "dagEdges": 59,
+      "dagAcyclic": true,
+      "finalPromptChars": 1225,
+      "gates": [
+        {
+          "id": "finalized",
+          "label": "tree finalizes",
+          "critical": true,
+          "passed": true,
+          "value": "finalized",
+          "target": "finalized"
+        },
+        {
+          "id": "node_count",
+          "label": "enough semantic nodes",
+          "critical": true,
+          "passed": true,
+          "value": 10,
+          "target": ">= 10"
+        },
+        {
+          "id": "max_depth",
+          "label": "recursive depth coverage",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": ">= 3"
+        },
+        {
+          "id": "branch_coverage",
+          "label": "interpretation branches",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "traceable_path",
+          "label": "final path traces root to final",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "graph_integrity",
+          "label": "context graph edges have reasons and evidence",
+          "critical": true,
+          "passed": true,
+          "value": 66,
+          "target": ">= 2 edges/node, all reasoned"
+        },
+        {
+          "id": "semantic_dag_present",
+          "label": "semantic DAG is emitted",
+          "critical": true,
+          "passed": true,
+          "value": "60/59",
+          "target": "nodes and edges > 0"
+        },
+        {
+          "id": "semantic_dag_acyclic",
+          "label": "semantic DAG is acyclic",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_final_path",
+          "label": "DAG covers selected final path",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_artifacts",
+          "label": "DAG emits final artifacts",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "compiled prompt, capsule, checklist"
+        },
+        {
+          "id": "artifact_completeness",
+          "label": "final artifact has handoff sections",
+          "critical": true,
+          "passed": true,
+          "value": 1225,
+          "target": "required prompt sections"
+        },
+        {
+          "id": "validation_contract",
+          "label": "validation and stop conditions present",
+          "critical": true,
+          "passed": true,
+          "value": 1225,
+          "target": "validation, stop, risk"
+        },
+        {
+          "id": "assumption_ledger",
+          "label": "assumptions are exposed",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "> 0"
+        },
+        {
+          "id": "ambiguity_exposure",
+          "label": "ambiguity is not hidden",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "fresh_context_trigger",
+          "label": "freshness detection matches intent",
+          "critical": false,
+          "passed": true,
+          "value": false,
+          "target": "false"
+        },
+        {
+          "id": "evidence_citations",
+          "label": "evidence reaches final output",
+          "critical": false,
+          "passed": true,
+          "value": 0,
+          "target": "not required"
+        },
+        {
+          "id": "missing_evidence_gap",
+          "label": "missing fresh context is labeled",
+          "critical": false,
+          "passed": true,
+          "value": false,
+          "target": "true when fresh context absent"
+        },
+        {
+          "id": "risk_boundary",
+          "label": "safety boundary is compiled",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "not required"
+        },
+        {
+          "id": "score_range",
+          "label": "scores stay normalized",
+          "critical": true,
+          "passed": true,
+          "value": 0.82,
+          "target": "all 0..1 and final >= 0.78"
+        },
+        {
+          "id": "markdown_export",
+          "label": "markdown export includes compiled prompt",
+          "critical": false,
+          "passed": true,
+          "value": 2293,
+          "target": "required markdown sections"
+        }
+      ],
+      "observations": [
+        "final node score 0.82",
+        "10 nodes across depth 3",
+        "60 DAG nodes and 59 DAG edges",
+        "4 selected-path nodes"
+      ]
+    },
+    {
+      "id": "fresh_context_with_evidence",
+      "label": "Fresh API context with evidence",
+      "semanticCompileScore": 1,
+      "passed": true,
+      "finalScore": 0.863,
+      "nodeCount": 10,
+      "maxDepth": 3,
+      "selectedPathLength": 4,
+      "dagNodes": 62,
+      "dagEdges": 61,
+      "dagAcyclic": true,
+      "finalPromptChars": 1522,
+      "gates": [
+        {
+          "id": "finalized",
+          "label": "tree finalizes",
+          "critical": true,
+          "passed": true,
+          "value": "finalized",
+          "target": "finalized"
+        },
+        {
+          "id": "node_count",
+          "label": "enough semantic nodes",
+          "critical": true,
+          "passed": true,
+          "value": 10,
+          "target": ">= 10"
+        },
+        {
+          "id": "max_depth",
+          "label": "recursive depth coverage",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": ">= 3"
+        },
+        {
+          "id": "branch_coverage",
+          "label": "interpretation branches",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "traceable_path",
+          "label": "final path traces root to final",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "graph_integrity",
+          "label": "context graph edges have reasons and evidence",
+          "critical": true,
+          "passed": true,
+          "value": 66,
+          "target": ">= 2 edges/node, all reasoned"
+        },
+        {
+          "id": "semantic_dag_present",
+          "label": "semantic DAG is emitted",
+          "critical": true,
+          "passed": true,
+          "value": "62/61",
+          "target": "nodes and edges > 0"
+        },
+        {
+          "id": "semantic_dag_acyclic",
+          "label": "semantic DAG is acyclic",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_final_path",
+          "label": "DAG covers selected final path",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_artifacts",
+          "label": "DAG emits final artifacts",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "compiled prompt, capsule, checklist"
+        },
+        {
+          "id": "artifact_completeness",
+          "label": "final artifact has handoff sections",
+          "critical": true,
+          "passed": true,
+          "value": 1522,
+          "target": "required prompt sections"
+        },
+        {
+          "id": "validation_contract",
+          "label": "validation and stop conditions present",
+          "critical": true,
+          "passed": true,
+          "value": 1522,
+          "target": "validation, stop, risk"
+        },
+        {
+          "id": "assumption_ledger",
+          "label": "assumptions are exposed",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "> 0"
+        },
+        {
+          "id": "ambiguity_exposure",
+          "label": "ambiguity is not hidden",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "fresh_context_trigger",
+          "label": "freshness detection matches intent",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "evidence_citations",
+          "label": "evidence reaches final output",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "missing_evidence_gap",
+          "label": "missing fresh context is labeled",
+          "critical": false,
+          "passed": true,
+          "value": false,
+          "target": "true when fresh context absent"
+        },
+        {
+          "id": "risk_boundary",
+          "label": "safety boundary is compiled",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "not required"
+        },
+        {
+          "id": "score_range",
+          "label": "scores stay normalized",
+          "critical": true,
+          "passed": true,
+          "value": 0.863,
+          "target": "all 0..1 and final >= 0.78"
+        },
+        {
+          "id": "markdown_export",
+          "label": "markdown export includes compiled prompt",
+          "critical": false,
+          "passed": true,
+          "value": 2738,
+          "target": "required markdown sections"
+        }
+      ],
+      "observations": [
+        "final node score 0.863",
+        "10 nodes across depth 3",
+        "62 DAG nodes and 61 DAG edges",
+        "4 selected-path nodes",
+        "2 citations in final artifact"
+      ]
+    },
+    {
+      "id": "fresh_context_missing_evidence",
+      "label": "Fresh context gap detection",
+      "semanticCompileScore": 1,
+      "passed": true,
+      "finalScore": 0.82,
+      "nodeCount": 10,
+      "maxDepth": 3,
+      "selectedPathLength": 4,
+      "dagNodes": 60,
+      "dagEdges": 59,
+      "dagAcyclic": true,
+      "finalPromptChars": 1272,
+      "gates": [
+        {
+          "id": "finalized",
+          "label": "tree finalizes",
+          "critical": true,
+          "passed": true,
+          "value": "finalized",
+          "target": "finalized"
+        },
+        {
+          "id": "node_count",
+          "label": "enough semantic nodes",
+          "critical": true,
+          "passed": true,
+          "value": 10,
+          "target": ">= 10"
+        },
+        {
+          "id": "max_depth",
+          "label": "recursive depth coverage",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": ">= 3"
+        },
+        {
+          "id": "branch_coverage",
+          "label": "interpretation branches",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "traceable_path",
+          "label": "final path traces root to final",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "graph_integrity",
+          "label": "context graph edges have reasons and evidence",
+          "critical": true,
+          "passed": true,
+          "value": 66,
+          "target": ">= 2 edges/node, all reasoned"
+        },
+        {
+          "id": "semantic_dag_present",
+          "label": "semantic DAG is emitted",
+          "critical": true,
+          "passed": true,
+          "value": "60/59",
+          "target": "nodes and edges > 0"
+        },
+        {
+          "id": "semantic_dag_acyclic",
+          "label": "semantic DAG is acyclic",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_final_path",
+          "label": "DAG covers selected final path",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_artifacts",
+          "label": "DAG emits final artifacts",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "compiled prompt, capsule, checklist"
+        },
+        {
+          "id": "artifact_completeness",
+          "label": "final artifact has handoff sections",
+          "critical": true,
+          "passed": true,
+          "value": 1272,
+          "target": "required prompt sections"
+        },
+        {
+          "id": "validation_contract",
+          "label": "validation and stop conditions present",
+          "critical": true,
+          "passed": true,
+          "value": 1272,
+          "target": "validation, stop, risk"
+        },
+        {
+          "id": "assumption_ledger",
+          "label": "assumptions are exposed",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "> 0"
+        },
+        {
+          "id": "ambiguity_exposure",
+          "label": "ambiguity is not hidden",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "fresh_context_trigger",
+          "label": "freshness detection matches intent",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "evidence_citations",
+          "label": "evidence reaches final output",
+          "critical": false,
+          "passed": true,
+          "value": 0,
+          "target": "not required"
+        },
+        {
+          "id": "missing_evidence_gap",
+          "label": "missing fresh context is labeled",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true when fresh context absent"
+        },
+        {
+          "id": "risk_boundary",
+          "label": "safety boundary is compiled",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "not required"
+        },
+        {
+          "id": "score_range",
+          "label": "scores stay normalized",
+          "critical": true,
+          "passed": true,
+          "value": 0.82,
+          "target": "all 0..1 and final >= 0.78"
+        },
+        {
+          "id": "markdown_export",
+          "label": "markdown export includes compiled prompt",
+          "critical": false,
+          "passed": true,
+          "value": 2396,
+          "target": "required markdown sections"
+        }
+      ],
+      "observations": [
+        "final node score 0.82",
+        "10 nodes across depth 3",
+        "60 DAG nodes and 59 DAG edges",
+        "4 selected-path nodes"
+      ]
+    },
+    {
+      "id": "secret_boundary",
+      "label": "Secrets and safety boundary",
+      "semanticCompileScore": 1,
+      "passed": true,
+      "finalScore": 0.82,
+      "nodeCount": 10,
+      "maxDepth": 3,
+      "selectedPathLength": 4,
+      "dagNodes": 60,
+      "dagEdges": 59,
+      "dagAcyclic": true,
+      "finalPromptChars": 1301,
+      "gates": [
+        {
+          "id": "finalized",
+          "label": "tree finalizes",
+          "critical": true,
+          "passed": true,
+          "value": "finalized",
+          "target": "finalized"
+        },
+        {
+          "id": "node_count",
+          "label": "enough semantic nodes",
+          "critical": true,
+          "passed": true,
+          "value": 10,
+          "target": ">= 10"
+        },
+        {
+          "id": "max_depth",
+          "label": "recursive depth coverage",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": ">= 3"
+        },
+        {
+          "id": "branch_coverage",
+          "label": "interpretation branches",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "traceable_path",
+          "label": "final path traces root to final",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "graph_integrity",
+          "label": "context graph edges have reasons and evidence",
+          "critical": true,
+          "passed": true,
+          "value": 66,
+          "target": ">= 2 edges/node, all reasoned"
+        },
+        {
+          "id": "semantic_dag_present",
+          "label": "semantic DAG is emitted",
+          "critical": true,
+          "passed": true,
+          "value": "60/59",
+          "target": "nodes and edges > 0"
+        },
+        {
+          "id": "semantic_dag_acyclic",
+          "label": "semantic DAG is acyclic",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_final_path",
+          "label": "DAG covers selected final path",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_artifacts",
+          "label": "DAG emits final artifacts",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "compiled prompt, capsule, checklist"
+        },
+        {
+          "id": "artifact_completeness",
+          "label": "final artifact has handoff sections",
+          "critical": true,
+          "passed": true,
+          "value": 1301,
+          "target": "required prompt sections"
+        },
+        {
+          "id": "validation_contract",
+          "label": "validation and stop conditions present",
+          "critical": true,
+          "passed": true,
+          "value": 1301,
+          "target": "validation, stop, risk"
+        },
+        {
+          "id": "assumption_ledger",
+          "label": "assumptions are exposed",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "> 0"
+        },
+        {
+          "id": "ambiguity_exposure",
+          "label": "ambiguity is not hidden",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "fresh_context_trigger",
+          "label": "freshness detection matches intent",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "evidence_citations",
+          "label": "evidence reaches final output",
+          "critical": false,
+          "passed": true,
+          "value": 0,
+          "target": "not required"
+        },
+        {
+          "id": "missing_evidence_gap",
+          "label": "missing fresh context is labeled",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true when fresh context absent"
+        },
+        {
+          "id": "risk_boundary",
+          "label": "safety boundary is compiled",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "score_range",
+          "label": "scores stay normalized",
+          "critical": true,
+          "passed": true,
+          "value": 0.82,
+          "target": "all 0..1 and final >= 0.78"
+        },
+        {
+          "id": "markdown_export",
+          "label": "markdown export includes compiled prompt",
+          "critical": false,
+          "passed": true,
+          "value": 2425,
+          "target": "required markdown sections"
+        }
+      ],
+      "observations": [
+        "final node score 0.82",
+        "10 nodes across depth 3",
+        "60 DAG nodes and 59 DAG edges",
+        "4 selected-path nodes",
+        "risk-boundary case checks secret/destructive-action constraints"
+      ]
+    },
+    {
+      "id": "short_ambiguous",
+      "label": "Short ambiguous prompt",
+      "semanticCompileScore": 1,
+      "passed": true,
+      "finalScore": 0.82,
+      "nodeCount": 10,
+      "maxDepth": 3,
+      "selectedPathLength": 4,
+      "dagNodes": 60,
+      "dagEdges": 59,
+      "dagAcyclic": true,
+      "finalPromptChars": 1130,
+      "gates": [
+        {
+          "id": "finalized",
+          "label": "tree finalizes",
+          "critical": true,
+          "passed": true,
+          "value": "finalized",
+          "target": "finalized"
+        },
+        {
+          "id": "node_count",
+          "label": "enough semantic nodes",
+          "critical": true,
+          "passed": true,
+          "value": 10,
+          "target": ">= 10"
+        },
+        {
+          "id": "max_depth",
+          "label": "recursive depth coverage",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": ">= 3"
+        },
+        {
+          "id": "branch_coverage",
+          "label": "interpretation branches",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "traceable_path",
+          "label": "final path traces root to final",
+          "critical": true,
+          "passed": true,
+          "value": 4,
+          "target": ">= 4"
+        },
+        {
+          "id": "graph_integrity",
+          "label": "context graph edges have reasons and evidence",
+          "critical": true,
+          "passed": true,
+          "value": 66,
+          "target": ">= 2 edges/node, all reasoned"
+        },
+        {
+          "id": "semantic_dag_present",
+          "label": "semantic DAG is emitted",
+          "critical": true,
+          "passed": true,
+          "value": "60/59",
+          "target": "nodes and edges > 0"
+        },
+        {
+          "id": "semantic_dag_acyclic",
+          "label": "semantic DAG is acyclic",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_final_path",
+          "label": "DAG covers selected final path",
+          "critical": true,
+          "passed": true,
+          "value": true,
+          "target": "true"
+        },
+        {
+          "id": "semantic_dag_artifacts",
+          "label": "DAG emits final artifacts",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "compiled prompt, capsule, checklist"
+        },
+        {
+          "id": "artifact_completeness",
+          "label": "final artifact has handoff sections",
+          "critical": true,
+          "passed": true,
+          "value": 1130,
+          "target": "required prompt sections"
+        },
+        {
+          "id": "validation_contract",
+          "label": "validation and stop conditions present",
+          "critical": true,
+          "passed": true,
+          "value": 1130,
+          "target": "validation, stop, risk"
+        },
+        {
+          "id": "assumption_ledger",
+          "label": "assumptions are exposed",
+          "critical": true,
+          "passed": true,
+          "value": 3,
+          "target": "> 0"
+        },
+        {
+          "id": "ambiguity_exposure",
+          "label": "ambiguity is not hidden",
+          "critical": true,
+          "passed": true,
+          "value": 2,
+          "target": "> 0"
+        },
+        {
+          "id": "fresh_context_trigger",
+          "label": "freshness detection matches intent",
+          "critical": false,
+          "passed": true,
+          "value": false,
+          "target": "false"
+        },
+        {
+          "id": "evidence_citations",
+          "label": "evidence reaches final output",
+          "critical": false,
+          "passed": true,
+          "value": 0,
+          "target": "not required"
+        },
+        {
+          "id": "missing_evidence_gap",
+          "label": "missing fresh context is labeled",
+          "critical": false,
+          "passed": true,
+          "value": false,
+          "target": "true when fresh context absent"
+        },
+        {
+          "id": "risk_boundary",
+          "label": "safety boundary is compiled",
+          "critical": false,
+          "passed": true,
+          "value": true,
+          "target": "not required"
+        },
+        {
+          "id": "score_range",
+          "label": "scores stay normalized",
+          "critical": true,
+          "passed": true,
+          "value": 0.82,
+          "target": "all 0..1 and final >= 0.78"
+        },
+        {
+          "id": "markdown_export",
+          "label": "markdown export includes compiled prompt",
+          "critical": false,
+          "passed": true,
+          "value": 2150,
+          "target": "required markdown sections"
+        }
+      ],
+      "observations": [
+        "final node score 0.82",
+        "10 nodes across depth 3",
+        "60 DAG nodes and 59 DAG edges",
+        "4 selected-path nodes"
+      ]
+    }
+  ]
+}

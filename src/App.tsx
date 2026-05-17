@@ -31,6 +31,7 @@ import {
   exportTreeMarkdown,
   generateQrptTree,
   intentNeedsFreshContext,
+  rebuildSemanticDag,
   uid,
 } from "./qrpt";
 import { deleteApiKey, listKeyProviders, loadStationState, runWebSearch, saveApiKey, saveStationState } from "./storage";
@@ -239,7 +240,7 @@ function App() {
     const text = await file.text();
     const parsed = JSON.parse(text) as QrptTree;
     const importedId = uid("tree");
-    const imported = {
+    const imported = rebuildSemanticDag({
       ...parsed,
       id: importedId,
       projectId: activeProject.id,
@@ -247,9 +248,9 @@ function App() {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       nodes: parsed.nodes.map((node) => ({ ...node, treeId: importedId })),
-      evidence: parsed.evidence.map((source) => ({ ...source, treeId: importedId })),
-      searchRuns: parsed.searchRuns.map((run) => ({ ...run, treeId: importedId })),
-    };
+      evidence: (parsed.evidence || []).map((source) => ({ ...source, treeId: importedId })),
+      searchRuns: (parsed.searchRuns || []).map((run) => ({ ...run, treeId: importedId })),
+    });
     await persist({ ...station, trees: [imported, ...station.trees] });
     setSelectedTreeId(imported.id);
     setSelectedNodeId(imported.finalNodeId || imported.nodes[0]?.id || "");
@@ -421,7 +422,9 @@ function App() {
                 <div className="section-title">
                   <Network size={17} />
                   <h2>Compiled Tree</h2>
-                  <span>{selectedTree.nodes.length} nodes</span>
+                  <span>
+                    {selectedTree.nodes.length} tree · {selectedTree.semanticDag.nodes.length} DAG
+                  </span>
                 </div>
                 <div className="node-lanes">
                   {[0, 1, 2, 3].map((depth) => (
@@ -478,6 +481,31 @@ function App() {
               <h2>Node Inspector</h2>
             </div>
             {selectedNode ? <NodeInspector node={selectedNode} /> : <p className="empty-note">No node selected.</p>}
+          </section>
+
+          <section className="panel-section">
+            <div className="section-title">
+              <Network size={17} />
+              <h2>Semantic DAG</h2>
+            </div>
+            {selectedTree ? (
+              <div className="dag-stats">
+                <div>
+                  <strong>{selectedTree.semanticDag.nodes.length}</strong>
+                  <span>nodes</span>
+                </div>
+                <div>
+                  <strong>{selectedTree.semanticDag.edges.length}</strong>
+                  <span>edges</span>
+                </div>
+                <div>
+                  <strong>{selectedTree.semanticDag.acyclic ? "yes" : "no"}</strong>
+                  <span>acyclic</span>
+                </div>
+              </div>
+            ) : (
+              <p className="empty-note">No DAG emitted yet.</p>
+            )}
           </section>
 
           <section className="panel-section">

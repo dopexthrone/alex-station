@@ -8,6 +8,9 @@ import type {
   QrptNode,
   QrptTree,
   ScoreBreakdown,
+  SemanticDag,
+  SemanticDagEdge,
+  SemanticDagNode,
   SearchDepth,
   SearchRun,
   StationState,
@@ -84,7 +87,7 @@ export function normalizeState(input: unknown): StationState {
     schemaVersion: 1,
     projects,
     activeProjectId: state.activeProjectId || projects[0].id,
-    trees: Array.isArray(state.trees) ? state.trees : [],
+    trees: Array.isArray(state.trees) ? state.trees.map((tree) => ensureSemanticDag(tree as QrptTree)) : [],
     modelProfiles,
     activeModelProfileId: state.activeModelProfileId || modelProfiles[0].id,
     settings: {
@@ -254,6 +257,13 @@ export function generateQrptTree(args: {
   const finalNode = makeFinalNode(treeId, finalistParent, args.modelProfile, args.evidence);
   const nodes = [rootNode, ...interpretationNodes, ...enrichedNodes, finalNode];
   const finalArtifacts = buildFinalArtifacts(finalNode, nodes, args.evidence);
+  const evidence = args.evidence.map((source) => ({
+    ...source,
+    treeId,
+    nodeId: finalNode.id,
+    usedInFinal: source.usedInFinal,
+  }));
+  const semanticDag = buildSemanticDag(treeId, nodes, finalNode, evidence);
 
   return {
     id: treeId,
@@ -270,13 +280,23 @@ export function generateQrptTree(args: {
     nodes,
     finalNodeId: finalNode.id,
     finalArtifacts,
-    evidence: args.evidence.map((source) => ({
-      ...source,
-      treeId,
-      nodeId: finalNode.id,
-      usedInFinal: source.usedInFinal,
-    })),
+    semanticDag,
+    evidence,
     searchRuns: args.searchRuns.map((run) => ({ ...run, treeId })),
+  };
+}
+
+export function ensureSemanticDag(tree: QrptTree): QrptTree {
+  if (tree.semanticDag?.nodes?.length && Array.isArray(tree.semanticDag.edges)) return tree;
+  return rebuildSemanticDag(tree);
+}
+
+export function rebuildSemanticDag(tree: QrptTree): QrptTree {
+  const fallbackFinalNode = tree.nodes.find((node) => node.id === tree.finalNodeId) || tree.nodes[tree.nodes.length - 1];
+  if (!fallbackFinalNode) return tree;
+  return {
+    ...tree,
+    semanticDag: buildSemanticDag(tree.id, tree.nodes, fallbackFinalNode, tree.evidence || []),
   };
 }
 
@@ -445,6 +465,12 @@ function makeNode(args: {
 
 function branchBlueprints(intent: string, evidence: EvidenceSource[]) {
   const hasEvidence = evidence.length > 0;
+  const inferredUnknowns = inferUnknowns(intent, hasEvidence, evidence.length);
+  const preserveFreshGap = (items: string[]) => {
+    const freshGap = inferredUnknowns.find((item) => item.toLowerCase().startsWith("fresh external context"));
+    const combined = freshGap ? [freshGap, ...items] : items;
+    return Array.from(new Set(combined));
+  };
   return [
     {
       title: "Direct agent handoff",
@@ -452,7 +478,7 @@ function branchBlueprints(intent: string, evidence: EvidenceSource[]) {
       compiledIntent: "Produce a concrete task brief that another AI agent can execute without guessing the main objective.",
       assumptions: ["The intent is already directionally correct.", "The main value is reducing ambiguity before execution."],
       constraints: ["Keep scope tight.", "Prefer immediately testable outputs."],
-      missingContext: inferUnknowns(intent, hasEvidence, evidence.length).slice(0, 3),
+      missingContext: preserveFreshGap(inferredUnknowns).slice(0, 3),
       specificityBonus: 0.1,
       actionBonus: 0.14,
       riskBonus: 0.04,
@@ -464,7 +490,7 @@ function branchBlueprints(intent: string, evidence: EvidenceSource[]) {
       compiledIntent: "Identify the project facts, files, decisions, and constraints an agent needs before acting.",
       assumptions: ["The vague prompt may hide important local project context."],
       constraints: ["Do not invent unavailable project facts.", "Mark uncertain context explicitly."],
-      missingContext: inferUnknowns(intent, hasEvidence, evidence.length),
+      missingContext: preserveFreshGap(inferredUnknowns),
       specificityBonus: 0.06,
       actionBonus: 0.04,
       riskBonus: 0.16,
@@ -476,7 +502,11 @@ function branchBlueprints(intent: string, evidence: EvidenceSource[]) {
       compiledIntent: "Produce a safe execution prompt with permissions, stop conditions, and validation requirements.",
       assumptions: ["The task may touch files, credentials, external tools, or current facts."],
       constraints: ["No hidden destructive actions.", "No secret leakage.", "Validate current facts before relying on them."],
-      missingContext: ["What actions are allowed?", "What must remain private?", ...inferUnknowns(intent, hasEvidence, evidence.length).slice(0, 2)],
+      missingContext: preserveFreshGap([
+        "What actions are allowed?",
+        "What must remain private?",
+        ...inferredUnknowns.slice(0, 2),
+      ]),
       specificityBonus: 0.08,
       actionBonus: 0.08,
       riskBonus: 0.2,
@@ -488,7 +518,11 @@ function branchBlueprints(intent: string, evidence: EvidenceSource[]) {
       compiledIntent: "Transform the intent into a repeatable context-engineering workflow, not just a one-off answer.",
       assumptions: ["The user is building a longer-lived personal AI workspace."],
       constraints: ["Separate durable system design from immediate task execution."],
-      missingContext: ["Which outputs should become reusable templates?", "Which model/tool targets matter most?"],
+      missingContext: preserveFreshGap([
+        "Which outputs should become reusable templates?",
+        "Which model/tool targets matter most?",
+        ...inferredUnknowns.slice(0, 2),
+      ]),
       specificityBonus: 0.04,
       actionBonus: 0.1,
       riskBonus: 0.08,
@@ -594,6 +628,183 @@ function buildContextGraph(title: string, intent: string, constraints: string[],
   return edges;
 }
 
+function buildSemanticDag(treeId: string, nodes: QrptNode[], finalNode: QrptNode, evidence: EvidenceSource[]): SemanticDag {
+  const root = nodes.find((node) => node.depth === 0) || nodes[0];
+  const dagNodes = new Map<string, SemanticDagNode>();
+  const dagEdges = new Map<string, SemanticDagEdge>();
+
+  const addNode = (node: SemanticDagNode) => {
+    if (!dagNodes.has(node.id)) dagNodes.set(node.id, node);
+  };
+  const addEdge = (edge: Omit<SemanticDagEdge, "id">) => {
+    const id = `${edge.source}->${edge.relation}->${edge.target}`;
+    if (!dagEdges.has(id)) dagEdges.set(id, { id, ...edge });
+  };
+
+  addNode({
+    id: "intent.seed",
+    label: "Seed intent",
+    kind: "intent",
+    depth: 0,
+    status: "active",
+  });
+
+  nodes.forEach((node) => {
+    const dagNodeId = dagNodeIdFor(node.id);
+    addNode({
+      id: dagNodeId,
+      label: node.title,
+      kind: "qrpt_node",
+      sourceNodeId: node.id,
+      depth: node.depth + 1,
+      status: node.status === "finalized" ? "finalized" : "active",
+    });
+    if (!node.parentId) {
+      addEdge({
+        source: "intent.seed",
+        target: dagNodeId,
+        relation: "expands_to",
+        reason: "The root QRPT node compiles the seed intent.",
+        evidence: "QRPT root node",
+      });
+    } else {
+      addEdge({
+        source: dagNodeIdFor(node.parentId),
+        target: dagNodeId,
+        relation: "expands_to",
+        reason: "QRPT expansion selected a child semantic state.",
+        evidence: "QRPT parent relation",
+      });
+    }
+
+    node.constraints.slice(0, 3).forEach((constraint, index) => {
+      const constraintId = `constraint.${node.id}.${index + 1}`;
+      addNode({
+        id: constraintId,
+        label: constraint,
+        kind: "constraint",
+        sourceNodeId: node.id,
+        depth: node.depth + 2,
+        status: "active",
+      });
+      addEdge({
+        source: dagNodeId,
+        target: constraintId,
+        relation: "constrains",
+        reason: constraint,
+        evidence: "node constraint ledger",
+      });
+    });
+
+    node.missingContext.slice(0, 2).forEach((gap, index) => {
+      const gapId = `missing_context.${node.id}.${index + 1}`;
+      addNode({
+        id: gapId,
+        label: gap,
+        kind: "missing_context",
+        sourceNodeId: node.id,
+        depth: node.depth + 2,
+        status: "draft",
+      });
+      addEdge({
+        source: dagNodeId,
+        target: gapId,
+        relation: "requires",
+        reason: gap,
+        evidence: "node missing-context ledger",
+      });
+    });
+  });
+
+  const finalDagId = dagNodeIdFor(finalNode.id);
+  ["artifact.compiled_prompt", "artifact.context_capsule", "artifact.validation_checklist"].forEach((artifactId) => {
+    addNode({
+      id: artifactId,
+      label: artifactId.replace("artifact.", "").replace("_", " "),
+      kind: "artifact",
+      sourceNodeId: finalNode.id,
+      depth: finalNode.depth + 2,
+      status: "finalized",
+    });
+    addEdge({
+      source: finalDagId,
+      target: artifactId,
+      relation: "emits",
+      reason: "The finalized QRPT node emits an operational handoff artifact.",
+      evidence: "final artifacts",
+    });
+  });
+
+  evidence
+    .filter((source) => source.usedInFinal)
+    .slice(0, 6)
+    .forEach((source, index) => {
+      const evidenceId = `evidence.${index + 1}`;
+      addNode({
+        id: evidenceId,
+        label: source.title,
+        kind: "evidence",
+        sourceNodeId: finalNode.id,
+        depth: finalNode.depth + 2,
+        status: "active",
+      });
+      addEdge({
+        source: finalDagId,
+        target: evidenceId,
+        relation: "supported_by",
+        reason: source.summary,
+        evidence: source.url,
+      });
+    });
+
+  const dag = {
+    id: `dag.${treeId}`,
+    rootId: root ? dagNodeIdFor(root.id) : "intent.seed",
+    finalId: finalDagId,
+    nodes: Array.from(dagNodes.values()),
+    edges: Array.from(dagEdges.values()),
+    topologicalOrder: [] as string[],
+    acyclic: false,
+  };
+  const order = topologicalSort(dag.nodes, dag.edges);
+  return {
+    ...dag,
+    topologicalOrder: order,
+    acyclic: order.length === dag.nodes.length,
+  };
+}
+
+function dagNodeIdFor(nodeId: string) {
+  return `qrpt.${nodeId}`;
+}
+
+function topologicalSort(nodes: SemanticDagNode[], edges: SemanticDagEdge[]) {
+  const nodeIds = new Set(nodes.map((node) => node.id));
+  const incoming = new Map<string, number>();
+  const outgoing = new Map<string, string[]>();
+  nodes.forEach((node) => {
+    incoming.set(node.id, 0);
+    outgoing.set(node.id, []);
+  });
+  edges.forEach((edge) => {
+    if (!nodeIds.has(edge.source) || !nodeIds.has(edge.target)) return;
+    incoming.set(edge.target, (incoming.get(edge.target) || 0) + 1);
+    outgoing.get(edge.source)?.push(edge.target);
+  });
+
+  const queue = nodes.filter((node) => incoming.get(node.id) === 0).map((node) => node.id);
+  const order: string[] = [];
+  while (queue.length) {
+    const nodeId = queue.shift()!;
+    order.push(nodeId);
+    for (const target of outgoing.get(nodeId) || []) {
+      incoming.set(target, (incoming.get(target) || 0) - 1);
+      if (incoming.get(target) === 0) queue.push(target);
+    }
+  }
+  return order;
+}
+
 function validationChecklist(gaps: string[]) {
   return [
     "Confirm the goal is stated in one sentence.",
@@ -612,7 +823,7 @@ function inferUnknowns(intent: string, webEnabled: boolean, evidenceCount: numbe
     "What permission boundaries should the agent obey?",
   ];
   if (intentNeedsFreshContext(intent) && (!webEnabled || evidenceCount === 0)) {
-    gaps.push("Fresh external context is needed but no verified search evidence is attached yet.");
+    gaps.unshift("Fresh external context is needed but no verified search evidence is attached yet.");
   }
   if (intent.length < 120) gaps.push("The prompt is short, so success criteria may be under-specified.");
   return gaps;

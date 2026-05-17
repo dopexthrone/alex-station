@@ -100,6 +100,34 @@ export interface ContextEdge {
   status: "draft" | "active" | "conflict";
 }
 
+export interface SemanticDagNode {
+  id: string;
+  label: string;
+  kind: "intent" | "qrpt_node" | "constraint" | "missing_context" | "artifact" | "evidence";
+  sourceNodeId?: string;
+  depth: number;
+  status: "draft" | "active" | "finalized";
+}
+
+export interface SemanticDagEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation: "expands_to" | "selects" | "requires" | "constrains" | "emits" | "supported_by";
+  reason: string;
+  evidence: string;
+}
+
+export interface SemanticDag {
+  id: string;
+  rootId: string;
+  finalId: string;
+  nodes: SemanticDagNode[];
+  edges: SemanticDagEdge[];
+  topologicalOrder: string[];
+  acyclic: boolean;
+}
+
 export interface FinalArtifacts {
   compiledPrompt: string;
   contextCapsule: string;
@@ -126,6 +154,7 @@ export interface QrptTree {
   nodes: QrptNode[];
   finalNodeId?: string;
   finalArtifacts?: FinalArtifacts;
+  semanticDag: SemanticDag;
   evidence: EvidenceSource[];
   searchRuns: SearchRun[];
 }

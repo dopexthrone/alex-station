@@ -568,6 +568,32 @@ select {
   font-size: 13px;
 }
 
+.dag-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dag-stats div {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid #d6cec0;
+  border-radius: 8px;
+  background: #fbfaf6;
+}
+
+.dag-stats strong {
+  font-size: 16px;
+  line-height: 20px;
+  color: #1f5865;
+}
+
+.dag-stats span {
+  color: #687173;
+  font-size: 11px;
+}
+
 .key-input {
   width: 100%;
   height: 38px;
@@ -653,7 +679,8 @@ html[data-theme="dark"] .icon-button,
 html[data-theme="dark"] .control-strip label,
 html[data-theme="dark"] .control-strip select,
 html[data-theme="dark"] .node-button,
-html[data-theme="dark"] .source-row {
+html[data-theme="dark"] .source-row,
+html[data-theme="dark"] .dag-stats div {
   border-color: #4b463c;
   background: #20211e;
 }
@@ -757,6 +784,14 @@ html[data-theme="dark"] .node-button.context {
 html[data-theme="dark"] .score-ring {
   border-color: #d4b36a;
   color: #d4b36a;
+}
+
+html[data-theme="dark"] .dag-stats strong {
+  color: #d4b36a;
+}
+
+html[data-theme="dark"] .dag-stats span {
+  color: #a8a092;
 }
 
 html[data-theme="dark"] .final-output pre {

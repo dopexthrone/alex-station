@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "benchmark:qrpt": "node --experimental-strip-types scripts/benchmark-qrpt.ts",
     "preview": "vite preview",
     "tauri": "tauri"
   },
