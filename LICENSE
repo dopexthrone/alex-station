@@ -1,0 +1,29 @@
+Motherlabs Source-Available License v0.1
+
+Copyright (c) 2026 Alex Roze and Motherlabs.
+All rights reserved.
+
+Permission is granted to read this repository, clone it for personal or internal
+non-commercial evaluation, run the included code locally, and cite short
+excerpts with attribution.
+
+No permission is granted to:
+
+- sell, sublicense, or redistribute this repository or substantial portions of it;
+- use it to provide a hosted or commercial service;
+- train, fine-tune, distill, embed, or otherwise build machine-learning datasets
+  or models from the repository contents;
+- remove or obscure copyright, license, provenance, or attribution notices;
+- present the work, architecture, terminology, or repo history as your own;
+- use the names Motherlabs, Ada, MotherForge, QRPT, or Alex Roze to imply
+  endorsement.
+
+Contributions are accepted only under this same license unless a separate
+written agreement is made.
+
+This license does not grant patent rights, trademark rights, or rights to any
+private data, credentials, operational systems, brands, or materials not
+committed to this repository.
+
+For commercial licensing, research collaboration, or reuse permission, contact:
+alex@motherlabs.ai

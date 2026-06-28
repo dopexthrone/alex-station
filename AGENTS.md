@@ -1,6 +1,6 @@
 # Alex Station Agent Notes
 
-This is a private local workstation app, not a SaaS product.
+This is a local-first workstation app, not a SaaS product.
 
 ## Product Direction
 

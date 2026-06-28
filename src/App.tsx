@@ -624,7 +624,7 @@ function App() {
           <section className="panel-section compact">
             <div className="system-pill">
               <ShieldCheck size={15} />
-              <span>Local-first · private repo · traceable context</span>
+              <span>Local-first · source-available · traceable context</span>
             </div>
           </section>
         </aside>
